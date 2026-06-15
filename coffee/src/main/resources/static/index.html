@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Coffee Shop</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url("https://img.magnific.com/free-vector/realistic-coffee-time-background-with-coffee-cup_354956-1030.jpg?semt=ais_hybrid&w=740&q=80");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            width: 350px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        h1 { color: #4b2e2e; }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        input {
+            padding: 10px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 10px;
+            background: #6b4f4f;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        ul {
+            padding: 0;
+            margin-top: 15px;
+        }
+
+        li {
+            background: #f3e5e5;
+            margin: 8px 0;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: left;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Coffee Shop</h1>
+    <form id="CoffeeForm">
+        <input type="text" id="customerName" placeholder="Customer Name" required>
+        <input type="text" id="coffeeType" placeholder="Coffee Type" required>
+        <button type="submit">Add</button>
+    </form>
+
+    <h2>Orders</h2>
+    <ul id="CoffeeList"></ul>
+
+</div>
+
+<script>
+    const form = document.getElementById("CoffeeForm");
+    const list = document.getElementById("CoffeeList");
+
+    fetch("/coffee/get")
+        .then(res => res.json())
+        .then(data => {
+            data.forEach(order => addCoffee(order));
+        });
+
+    form.addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        const coffee = {
+            customerName: document.getElementById("customerName").value,
+            coffeeType: document.getElementById("coffeeType").value
+        };
+
+        fetch("/coffee/post", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(coffee)
+        })
+            .then(res => res.json())
+            .then(data => {
+                addCoffee(data);
+                form.reset();
+            });
+    });
+
+    function addCoffee(order) {
+        const li = document.createElement("li");
+        li.textContent = order.id + " - " + order.customerName + " - " + order.coffeeType;
+        list.appendChild(li);
+    }
+</script>
+
+</body>
+</html>
